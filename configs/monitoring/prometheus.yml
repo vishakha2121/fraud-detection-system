@@ -1,0 +1,83 @@
+# Prometheus Configuration for Fraud Detection System
+
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+  external_labels:
+    monitor: 'fraud-detection'
+
+# Alertmanager configuration
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets:
+          - alertmanager:9093
+
+# Rule files
+rule_files:
+  - "alerts.yml"
+
+# Scrape configurations
+scrape_configs:
+  # Prometheus self metrics
+  - job_name: 'prometheus'
+    static_configs:
+      - targets: ['localhost:9090']
+
+  # Backend API metrics
+  - job_name: 'fraud-backend'
+    metrics_path: '/metrics'
+    static_configs:
+      - targets: ['backend:8000']
+    scrape_interval: 10s
+    labels:
+      service: 'fraud-detection-backend'
+      environment: 'production'
+
+  # PostgreSQL metrics
+  - job_name: 'postgres'
+    static_configs:
+      - targets: ['postgres-exporter:9187']
+    scrape_interval: 30s
+    labels:
+      service: 'postgres'
+      database: 'fraud_detection'
+
+  # Redis metrics
+  - job_name: 'redis'
+    static_configs:
+      - targets: ['redis-exporter:9121']
+    scrape_interval: 30s
+    labels:
+      service: 'redis'
+
+  # Kafka metrics
+  - job_name: 'kafka'
+    static_configs:
+      - targets: ['kafka-exporter:9308']
+    scrape_interval: 30s
+    labels:
+      service: 'kafka'
+
+  # Node metrics (if node exporter is running)
+  - job_name: 'node'
+    static_configs:
+      - targets: ['node-exporter:9100']
+    scrape_interval: 30s
+
+# Custom metrics for fraud detection
+  - job_name: 'fraud-metrics'
+    static_configs:
+      - targets: ['backend:8000']
+    metrics_path: '/api/metrics'
+    scrape_interval: 10s
+    params:
+      format: ['prometheus']
+
+# Recording rules
+rule_files:
+  - "recording_rules.yml"
+
+# Remote write configuration (optional)
+# remote_write:
+#   - url: "http://remote-storage:9009/api/prom/push"

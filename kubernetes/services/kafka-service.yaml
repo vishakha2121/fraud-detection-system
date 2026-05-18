@@ -1,0 +1,37 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: fraud-kafka-service
+  namespace: fraud-detection
+  labels:
+    app: fraud-detection
+    component: kafka
+spec:
+  type: ClusterIP
+  ports:
+  - port: 9092
+    targetPort: 9092
+    protocol: TCP
+    name: kafka
+  selector:
+    app: fraud-detection
+    component: kafka
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: fraud-zookeeper-service
+  namespace: fraud-detection
+  labels:
+    app: fraud-detection
+    component: zookeeper
+spec:
+  type: ClusterIP
+  ports:
+  - port: 2181
+    targetPort: 2181
+    protocol: TCP
+    name: client
+  selector:
+    app: fraud-detection
+    component: zookeeper

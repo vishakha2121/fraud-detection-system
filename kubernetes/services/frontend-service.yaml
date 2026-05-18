@@ -1,0 +1,38 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: fraud-frontend-service
+  namespace: fraud-detection
+  labels:
+    app: fraud-detection
+    component: frontend
+spec:
+  type: ClusterIP
+  ports:
+  - port: 80
+    targetPort: 80
+    protocol: TCP
+    name: http
+  selector:
+    app: fraud-detection
+    component: frontend
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: fraud-frontend-lb
+  namespace: fraud-detection
+  labels:
+    app: fraud-detection
+    component: frontend
+    type: loadbalancer
+spec:
+  type: LoadBalancer
+  ports:
+  - port: 80
+    targetPort: 80
+    protocol: TCP
+    name: http
+  selector:
+    app: fraud-detection
+    component: frontend
